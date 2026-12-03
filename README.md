@@ -289,6 +289,7 @@ Détails, schéma d'une vente pas à pas et versioning du service program :
 
 | Document | Contenu |
 |---|---|
+| [00 – Plan d'apprentissage](docs/00-plan-apprentissage.md) | le RPG en 2 semaines, étape par étape, avec cases à cocher |
 | [01 – Glossaire](docs/01-glossaire.md) | bibliothèque, membre, PF, DSPF, module, service program, journal… avec des mots simples |
 | [02 – Installation PUB400](docs/02-installation-pub400.md) | pas à pas, essais à faire, solutions aux erreurs courantes |
 | [03 – Règles métier](docs/03-regles-metier.md) | toutes les règles et tous les codes erreur |
