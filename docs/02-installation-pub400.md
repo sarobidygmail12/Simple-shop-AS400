@@ -33,8 +33,8 @@ export PATH=/QOpenSys/pkgs/bin:$PATH
 
 ```bash
 cd ~                       # votre dossier personnel dans l'IFS (/home/MONUSER)
-git clone https://github.com/sarobidygmail12/litle-shop-AS400.git
-cd litle-shop-AS400
+git clone https://github.com/sarobidygmail12/Simple-shop-AS400.git
+cd Simple-shop-AS400
 ```
 
 Le chemin ne doit contenir **ni espace ni apostrophe** (les commandes CL ne l'aimeraient pas).
@@ -104,7 +104,7 @@ Le résultat attendu : **15 tests**, avec `0 failures, 0 errors`
 | `CPF9801` objet introuvable | la bibliothèque n'est pas dans la liste | `ADDLIBLE MONUSER1` |
 | `SQL0204` « ARTICLE dans *LIBL n'existe pas » | idem, à l'exécution | `ADDLIBLE MONUSER1` |
 | `SQL7008` « ARTICLE n'est pas valide pour l'opération » | la table n'est pas journalisée (créée avant le journal) | `STRJRNPF FILE(MONUSER1/ARTICLE) JRN(MONUSER1/QSQJRN)` (idem pour MOUVEMENT) |
-| `/copy` introuvable à la compilation | `build.sh` n'est pas lancé depuis le dossier du projet | `cd litle-shop-AS400` puis relancer |
+| `/copy` introuvable à la compilation | `build.sh` n'est pas lancé depuis le dossier du projet | `cd Simple-shop-AS400` puis relancer |
 | erreur de compilation RPG | faute dans le source | `WRKSPLF` : la **liste de compilation** (même nom que le programme) donne la ligne et le message |
 | « ça plante » sans détail | — | `DSPJOBLOG`, puis **F10** et **Maj+F6** : les derniers messages expliquent l'erreur |
 | `system: command not found` | vous n'êtes pas en SSH sur l'IBM i | `build.sh` se lance **sur l'IBM i**, pas sur votre PC |

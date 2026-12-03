@@ -1,4 +1,4 @@
-# litle-shop-AS400
+# Simple-shop-AS400
 
 **Gestion de stock d'une épicerie sur IBM i (AS/400), pour apprendre le RPG pas à pas.**
 
@@ -102,8 +102,8 @@ export PATH=/QOpenSys/pkgs/bin:$PATH      # pour avoir git et bash
 **② Récupérer le projet**
 
 ```bash
-git clone https://github.com/sarobidygmail12/litle-shop-AS400.git
-cd litle-shop-AS400
+git clone https://github.com/sarobidygmail12/Simple-shop-AS400.git
+cd Simple-shop-AS400
 ```
 
 **③ Tout compiler dans votre bibliothèque**
@@ -169,7 +169,7 @@ Toutes les autres notions sont expliquées dans le [glossaire](docs/01-glossaire
 ## 5. Les fichiers du projet
 
 ```
-litle-shop-AS400/
+Simple-shop-AS400/
 │
 ├── README.md                     ← ce fichier
 ├── build.sh                      ← compile TOUT (à lancer sur l'IBM i)

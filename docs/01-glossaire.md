@@ -24,7 +24,7 @@ Bibliothèque  MONUSER1                 ← l'armoire
 | **Membre** | Une « partie » d'un fichier. Dans un fichier **source**, chaque membre contient le texte d'un programme. | `QDDSSRC(CATEGORIE)` |
 | **Fichier source** | Un fichier spécial dont chaque membre contient du code source. Noms classiques : `QRPGLESRC`, `QCLSRC`, `QDDSSRC`. | `QDDSSRC` |
 | **Liste de bibliothèques** (`*LIBL`) | La liste des armoires où le système cherche un objet quand on ne précise pas la bibliothèque. On ajoute une bibliothèque avec `ADDLIBLE`. | `ADDLIBLE MONUSER1` puis `CALL STKAFF` |
-| **IFS** | Le « système de fichiers » de type Windows/Linux de l'IBM i (`/home/...`). Git y range les sources du projet. | `/home/MONUSER/litle-shop-AS400/` |
+| **IFS** | Le « système de fichiers » de type Windows/Linux de l'IBM i (`/home/...`). Git y range les sources du projet. | `/home/MONUSER/Simple-shop-AS400/` |
 
 > **Pourquoi deux endroits ?** Historiquement, le code source était dans des **membres**.
 > Aujourd'hui on le met souvent dans l'**IFS**, car Git sait gérer des fichiers, pas des membres.
