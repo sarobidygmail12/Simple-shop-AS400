@@ -205,6 +205,7 @@ litle-shop-AS400/
 ├── .github/workflows/ci.yml      ← CI GitHub Actions
 │
 └── docs/                         ← DOCUMENTATION (à lire dans l'ordre)
+    ├── 00-plan-apprentissage.md
     ├── 01-glossaire.md
     ├── 02-installation-pub400.md
     ├── 03-regles-metier.md
