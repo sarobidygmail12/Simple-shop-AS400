@@ -1,0 +1,15 @@
+# Fichiers d'editeur et du systeme
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Listes de compilation et journaux copies depuis l'IBM i
+*.lst
+*.log
+
+# Secrets : ne jamais les mettre dans Git
+.env
+*.pem
+id_rsa*
+id_ed25519*

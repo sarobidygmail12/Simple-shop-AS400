@@ -1,0 +1,125 @@
+**FREE
+// =====================================================================
+// Fichier : qrpglesrc/stksrv_h.rpgleinc
+// Type    : COPYBOOK (fichier "a copier", ce n'est pas un programme)
+//
+// Role : la "carte d'identite" du service program STKSRV.
+//   - les constantes (types de mouvement, codes erreur, textes)
+//   - les modeles de donnees (templates) : un article, un resultat
+//   - les prototypes : la liste des procedures qu'on peut appeler
+//
+// Tout programme qui utilise STKSRV ecrit en haut :
+//     /copy qrpglesrc/stksrv_h.rpgleinc
+// Ainsi, chaque regle et chaque texte n'est ecrit qu'UNE seule fois.
+//
+// Note : les textes des messages sont sans accents, pour s'afficher
+//        correctement sur tous les ecrans 5250 (CCSID 37, 297...).
+// =====================================================================
+
+// Protection : si le copybook est inclus deux fois, la 2e fois est ignoree
+/if defined(STKSRV_H)
+/eof
+/endif
+/define STKSRV_H
+
+// ---------------------------------------------------------------------
+// Types de mouvement (meme valeurs que la contrainte SQL MOUVEMENT_CK_TYPE)
+// ---------------------------------------------------------------------
+dcl-c MVT_ENTREE      'E';     // livraison fournisseur : le stock monte
+dcl-c MVT_SORTIE      'S';     // vente : le stock baisse
+dcl-c MVT_AJUSTEMENT  'A';     // inventaire : quantite comptee = nouveau stock
+
+// Valeurs de la colonne ACTIF
+dcl-c ARTICLE_ACTIF   'O';
+dcl-c ARTICLE_INACTIF 'N';
+
+// Quantites limites
+dcl-c QUANTITE_MINIMALE 1;     // entree / sortie : au moins 1 produit
+dcl-c STOCK_VIDE        0;     // ajustement : 0 est permis (rayon vide)
+
+// ---------------------------------------------------------------------
+// Codes erreur : format "message ID" IBM i = 3 lettres + 4 chiffres.
+// La liste complete est dans docs/03-regles-metier.md
+// ---------------------------------------------------------------------
+dcl-c ERR_ARTICLE_INCONNU   'STK0001';
+dcl-c ERR_ARTICLE_INACTIF   'STK0002';
+dcl-c ERR_QUANTITE_INVALIDE 'STK0003';
+dcl-c ERR_STOCK_INSUFFISANT 'STK0004';
+dcl-c ERR_TYPE_INVALIDE     'STK0005';
+dcl-c ERR_CONFLIT           'STK0006';
+dcl-c ERR_BASE_DE_DONNEES   'STK0009';
+
+dcl-c TXT_ARTICLE_INCONNU   'Article inconnu';
+dcl-c TXT_ARTICLE_INACTIF   'Article inactif : il n est plus vendu';
+dcl-c TXT_QUANTITE_INVALIDE 'Quantite invalide (minimum 1, ou 0 pour un ajustement)';
+dcl-c TXT_STOCK_INSUFFISANT 'Stock insuffisant. Disponible : ';
+dcl-c TXT_TYPE_INVALIDE     'Type de mouvement invalide (E, S ou A)';
+dcl-c TXT_CONFLIT           'Stock modifie par un autre poste, recommencez';
+dcl-c TXT_BASE_DE_DONNEES   'Erreur base de donnees, SQLSTATE ';
+dcl-c TXT_ARTICLE_TROUVE    'Article trouve';
+dcl-c TXT_MOUVEMENT_VALIDE  'Mouvement valide';
+dcl-c TXT_MOUVEMENT_OK      'Mouvement enregistre. Nouveau stock : ';
+
+// ---------------------------------------------------------------------
+// Modeles de donnees (TEMPLATE = ne prend pas de memoire,
+// sert seulement de "moule" avec LIKEDS)
+// ---------------------------------------------------------------------
+
+// Un article, comme dans la table ARTICLE
+dcl-ds article_t qualified template;
+  codeArticle   char(10);
+  libelle       varchar(50);
+  codeCategorie char(3);
+  prixVente     packed(7 : 2);
+  quantiteStock int(10);
+  seuilAlerte   int(10);
+  actif         char(1);
+end-ds;
+
+// La reponse de chaque procedure : ok ou pas, et pourquoi
+dcl-ds resultat_t qualified template;
+  estOk      ind;               // *on = tout va bien
+  codeErreur char(7);           // ex. STK0004 (vide si estOk)
+  message    varchar(80);       // texte lisible pour l'utilisateur
+end-ds;
+
+// ---------------------------------------------------------------------
+// Prototypes : les procedures EXPORTEES par le service program STKSRV.
+// Si vous en ajoutez une : ajoutez-la AUSSI a la fin de
+// qsrvsrc/stksrv.bnd (voir docs/04-architecture.md, "versioning").
+// ---------------------------------------------------------------------
+
+// Lit un article dans la table ARTICLE.
+// Retour : STK0001 si l'article n'existe pas.
+dcl-pr stk_lireArticle likeds(resultat_t);
+  codeArticle char(10) const;
+  article     likeds(article_t);          // rempli par la procedure
+end-pr;
+
+// Verifie les regles metier SANS toucher a la base (facile a tester).
+dcl-pr stk_verifierMouvement likeds(resultat_t);
+  article       likeds(article_t) const;
+  typeMouvement char(1) const;
+  quantite      int(10) const;
+end-pr;
+
+// Calcule le stock apres le mouvement (aucune lecture en base).
+dcl-pr stk_calculerNouveauStock int(10);
+  stockActuel   int(10) const;
+  typeMouvement char(1) const;
+  quantite      int(10) const;
+end-pr;
+
+// *on si l'article actif doit etre recommande (stock <= seuil).
+dcl-pr stk_estEnAlerte ind;
+  article likeds(article_t) const;
+end-pr;
+
+// Enregistre un mouvement : ecrit MOUVEMENT + met a jour ARTICLE,
+// les deux ensemble (COMMIT) ou rien du tout (ROLLBACK).
+dcl-pr stk_enregistrerMouvement likeds(resultat_t);
+  codeArticle   char(10) const;
+  typeMouvement char(1) const;
+  quantite      int(10) const;
+  commentaire   varchar(50) const;
+end-pr;

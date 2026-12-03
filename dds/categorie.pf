@@ -1,0 +1,27 @@
+     A* ================================================================
+     A* Fichier : dds/categorie.pf
+     A* Objet   : CATEGORIE (*FILE PF = fichier physique, ecrit en DDS)
+     A* Role    : la liste des rayons de l epicerie (EPI, BOI, FRA...)
+     A*
+     A* Le DDS est l ancienne facon (toujours tres utilisee) de decrire
+     A* un fichier. Les COLONNES comptent : chaque info a sa place fixe.
+     A*   col 6     : A  (type de ligne DDS)
+     A*   col 7     : *  = ligne de commentaire
+     A*   col 17    : R = format d enregistrement, K = cle
+     A*   col 19-28 : nom du champ
+     A*   col 30-34 : longueur  col 35 : type (A = alphanumerique)
+     A*   col 45+   : mots-cles (TEXT, COLHDG, UNIQUE...)
+     A*
+     A* Compilation (faite par build.sh) :
+     A*   CPYFRMSTMF  -> copie ce fichier dans le membre
+     A*                 MABIB/QDDSSRC(CATEGORIE)
+     A*   CRTPF FILE(MABIB/CATEGORIE) SRCFILE(MABIB/QDDSSRC)
+     A* ================================================================
+     A* UNIQUE : deux categories ne peuvent pas avoir le meme code
+     A                                      UNIQUE
+     A* Format d enregistrement : nom different du nom du fichier
+     A          R CATEGORIEF                TEXT('Categorie de produits')
+     A            CATCOD         3A         COLHDG('Code' 'categorie')
+     A            CATLIB        30A         COLHDG('Libelle' 'categorie')
+     A* Cle d acces : le code categorie
+     A          K CATCOD

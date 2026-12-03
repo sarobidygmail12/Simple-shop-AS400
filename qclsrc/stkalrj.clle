@@ -1,0 +1,31 @@
+/* ================================================================= */
+/* Fichier : qclsrc/stkalrj.clle                                     */
+/* Objet   : STKALRJ (*PGM)                                          */
+/*                                                                   */
+/* Role : soumet le rapport des alertes (STKALR) en BATCH.           */
+/*   SBMJOB = "envoyer un travail en arriere-plan" : l'ecran est     */
+/*   libre tout de suite, le rapport tourne dans une file d'attente  */
+/*   (JOBQ). C'est ainsi qu'on lance les traitements longs.          */
+/*                                                                   */
+/* Lancement : CALL MABIB/STKALRJ PARM('MABIB')                      */
+/*             puis WRKSPLF pour voir le rapport (QSYSPRT).          */
+/* Compilation : CRTBNDCL PGM(MABIB/STKALRJ) SRCSTMF('...')          */
+/* ================================================================= */
+PGM        PARM(&BIB)
+
+  DCL        VAR(&BIB) TYPE(*CHAR) LEN(10)
+
+  /* Le travail batch doit trouver les tables : on met la         */
+  /* bibliotheque dans sa liste (*LIBL) avec ADDLIBLE.            */
+  /* CPF2103 = deja dans la liste : pas grave.                    */
+  ADDLIBLE   LIB(&BIB)
+  MONMSG     MSGID(CPF2103)
+
+  /* INLLIBL(*CURRENT) : le batch recoit la meme liste que nous   */
+  SBMJOB     CMD(CALL PGM(&BIB/STKALR)) JOB(STKALERTE) +
+               INLLIBL(*CURRENT)
+
+  SNDPGMMSG  MSGID(STK0101) MSGF(&BIB/STKMSG) MSGDTA(&BIB) +
+               MSGTYPE(*COMP)
+
+ENDPGM

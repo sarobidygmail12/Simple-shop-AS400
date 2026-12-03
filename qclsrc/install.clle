@@ -1,0 +1,50 @@
+/* ================================================================= */
+/* Fichier : qclsrc/install.clle    (CL = Control Language)          */
+/* Objet   : INSTALL (*PGM)                                          */
+/*                                                                   */
+/* Role : prepare la bibliotheque AVANT la creation des tables :     */
+/*   1. un JOURNAL QSQJRN : il enregistre chaque modification des    */
+/*      tables. Sans journal, pas de COMMIT / ROLLBACK possible.     */
+/*      Astuce IBM i : si une bibliotheque contient un journal nomme */
+/*      QSQJRN, toute table creee ensuite par SQL y est journalisee  */
+/*      automatiquement.                                             */
+/*   2. le fichier de messages STKMSG (messages des programmes CL).  */
+/*                                                                   */
+/* Lancement (fait par build.sh) : CALL MABIB/INSTALL PARM('MABIB')  */
+/* Compilation : CRTBNDCL PGM(MABIB/INSTALL) SRCSTMF('...')          */
+/* On peut le relancer sans danger : il ne recree que ce qui manque. */
+/* ================================================================= */
+PGM        PARM(&BIB)
+
+  DCL        VAR(&BIB) TYPE(*CHAR) LEN(10)
+
+  /* ---------- 1. Journal QSQJRN + son recepteur ---------- */
+  /* Le RECEPTEUR est le "cahier" ou les changements sont ecrits. */
+  /* Le JOURNAL est le "gardien" qui decide quel cahier utiliser. */
+  CHKOBJ     OBJ(&BIB/QSQJRN) OBJTYPE(*JRN)
+  MONMSG     MSGID(CPF9801) EXEC(DO) /* CPF9801 = objet introuvable */
+    CRTJRNRCV  JRNRCV(&BIB/QSQJRN0001) TEXT('Recepteur epicerie')
+    MONMSG     MSGID(CPF7010) /* CPF7010 = existe deja : on continue */
+    CRTJRN     JRN(&BIB/QSQJRN) JRNRCV(&BIB/QSQJRN0001) +
+                 TEXT('Journal epicerie (commit/rollback)')
+  ENDDO
+
+  /* ---------- 2. Fichier de messages STKMSG ---------- */
+  /* On le recree a chaque fois : les textes restent a jour. */
+  DLTMSGF    MSGF(&BIB/STKMSG)
+  MONMSG     MSGID(CPF2105) /* CPF2105 = n'existait pas : normal */
+  CRTMSGF    MSGF(&BIB/STKMSG) TEXT('Messages epicerie')
+
+  /* &1 dans le texte = remplace par la donnee MSGDTA a l'envoi */
+  ADDMSGD    MSGID(STK0100) MSGF(&BIB/STKMSG) +
+               MSG('Installation de la bibliotheque &1 terminee') +
+               FMT((*CHAR 10))
+  ADDMSGD    MSGID(STK0101) MSGF(&BIB/STKMSG) +
+               MSG('Rapport des alertes soumis en batch (bibliotheque &1)') +
+               FMT((*CHAR 10))
+
+  /* ---------- 3. Message de fin (*COMP = "termine") ---------- */
+  SNDPGMMSG  MSGID(STK0100) MSGF(&BIB/STKMSG) MSGDTA(&BIB) +
+               MSGTYPE(*COMP)
+
+ENDPGM

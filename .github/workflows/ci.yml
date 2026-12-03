@@ -1,0 +1,65 @@
+# =====================================================================
+# CI GitHub Actions
+#
+# Job 1 "verifier" : a CHAQUE push / pull request, sur un Linux de GitHub.
+#   On ne peut pas compiler de RPG sur Linux, mais on verifie les sources
+#   (scripts/verifier-sources.sh) et le script build.sh (ShellCheck).
+#
+# Job 2 "compiler-sur-ibmi" : OPTIONNEL, lance a la main (onglet Actions >
+#   CI > Run workflow). Il se connecte en SSH a votre IBM i, fait un
+#   git pull et lance build.sh --tests. Il ne tourne que si vous avez
+#   configure dans GitHub (Settings > Secrets and variables > Actions) :
+#     Variables : IBMI_HOST (ex. pub400.com), IBMI_PORT (ex. 2222),
+#                 IBMI_USER, IBMI_LIB (ex. MONUSER1),
+#                 IBMI_DIR (dossier du projet sur l'IBM i)
+#     Secret    : IBMI_SSH_KEY (cle privee SSH, JAMAIS dans le code)
+# =====================================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verifier les sources RPG / DDS / binder
+        run: bash scripts/verifier-sources.sh
+
+      - name: ShellCheck (qualite des scripts bash)
+        run: shellcheck build.sh scripts/verifier-sources.sh
+
+  compiler-sur-ibmi:
+    needs: verifier
+    if: github.event_name == 'workflow_dispatch' && vars.IBMI_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IBMI_HOST: ${{ vars.IBMI_HOST }}
+      IBMI_PORT: ${{ vars.IBMI_PORT }}
+      IBMI_USER: ${{ vars.IBMI_USER }}
+      IBMI_LIB: ${{ vars.IBMI_LIB }}
+      IBMI_DIR: ${{ vars.IBMI_DIR }}
+    steps:
+      - name: Preparer la cle SSH
+        env:
+          IBMI_SSH_KEY: ${{ secrets.IBMI_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          echo "$IBMI_SSH_KEY" > ~/.ssh/id_ibmi
+          chmod 600 ~/.ssh/id_ibmi
+          ssh-keyscan -p "$IBMI_PORT" "$IBMI_HOST" >> ~/.ssh/known_hosts
+
+      - name: Compiler et tester sur l'IBM i
+        run: |
+          ssh -i ~/.ssh/id_ibmi -p "$IBMI_PORT" "$IBMI_USER@$IBMI_HOST" \
+            "cd '$IBMI_DIR' && git pull --ff-only && bash build.sh '$IBMI_LIB' --tests"

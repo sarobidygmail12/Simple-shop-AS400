@@ -1,0 +1,63 @@
+     A* ================================================================
+     A* Fichier : dds/stkecr.dspf
+     A* Objet   : STKECR (*FILE DSPF = ecran 5250, le fameux ecran vert)
+     A* Role    : ecran de saisie des mouvements de stock.
+     A*           Utilise par le programme RPG STKAFF.
+     A*
+     A* Colonnes utiles pour un ecran :
+     A*   col 9-10  : indicateur qui conditionne la ligne (ex. 30)
+     A*   col 38    : usage  B = saisie+affichage  O = affichage seul
+     A*   col 39-41 : ligne a l ecran   col 42-44 : colonne a l ecran
+     A*   Type Y = numerique (seuls les chiffres sont acceptes)
+     A*
+     A* Compilation (faite par build.sh) :
+     A*   CPYFRMSTMF  -> membre MABIB/QDDSSRC(STKECR)
+     A*   CRTDSPF FILE(MABIB/STKECR) SRCFILE(MABIB/QDDSSRC)
+     A* ================================================================
+     A* --- Mots-cles du fichier ---
+     A                                      DSPSIZ(24 80 *DS3)
+     A* INDARA : les indicateurs vont dans une DS du programme (INDDS)
+     A                                      INDARA
+     A* CA03 : F3 sans renvoyer la saisie   CF05 : F5 avec la saisie
+     A                                      CA03(03 'Quitter')
+     A                                      CF05(05 'Afficher l article')
+     A*
+     A* --- Format d enregistrement SAISIE (tout l ecran) ---
+     A          R SAISIE
+     A                                  1  2'STKAFF'
+     A                                  1 25'EPICERIE - Mouvements de stock'
+     A                                      DSPATR(HI)
+     A                                  1 71DATE
+     A                                      EDTCDE(Y)
+     A* Zone de saisie
+     A                                  3  2'Code article . . . :'
+     A            ECODE         10A  B  3 24
+     A                                  4  2'Type de mouvement  :'
+     A            ETYPE          1A  B  4 24
+     A                                  4 27'E=Entree S=Sortie A=Ajustement'
+     A                                  5  2'Quantite . . . . . :'
+     A            EQTE           7Y 0B  5 24
+     A                                  6  2'Commentaire  . . . :'
+     A* CHECK(LC) : accepte les minuscules dans le commentaire
+     A            ECOMM         40A  B  6 24CHECK(LC)
+     A* Informations de l article (affichage seul)
+     A                                  8  2'--- Article ---'
+     A                                      COLOR(BLU)
+     A                                  9  2'Libelle  . . . . . :'
+     A            ELIB          50A  O  9 24
+     A                                 10  2'Prix de vente  . . :'
+     A            EPRIX          7Y 2O 10 24EDTCDE(J)
+     A                                 11  2'Stock actuel . . . :'
+     A            ESTOCK         9Y 0O 11 24EDTCDE(J)
+     A                                 12  2'Seuil d alerte . . :'
+     A            ESEUIL         9Y 0O 12 24EDTCDE(J)
+     A* Indicateur 30 allume = stock bas : le texte s affiche en inverse
+     A  30                             14  2'ALERTE : stock bas, a commander'
+     A                                      DSPATR(RI)
+     A* Ligne de message. Indicateur 31 allume = erreur (en rouge)
+     A            EMSG          78A  O 22  2
+     A  31                                  COLOR(RED)
+     A                                 23  2'F3=Quitter  F5=Afficher article'
+     A                                      COLOR(BLU)
+     A                                 23 37'Entree=Enregistrer le mouvement'
+     A                                      COLOR(BLU)

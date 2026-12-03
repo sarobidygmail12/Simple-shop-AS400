@@ -1,0 +1,23 @@
+/* ================================================================= */
+/* Fichier : qsrvsrc/stksrv.bnd   (BINDER SOURCE, langage "binder") */
+/* Utilise par : CRTSRVPGM SRVPGM(MABIB/STKSRV) EXPORT(*SRCFILE)     */
+/*                                                                   */
+/* Role : la liste des procedures de STKSRV visibles de l'exterieur, */
+/*        et la SIGNATURE (le "numero de version") du service pgm.   */
+/*                                                                   */
+/* REGLES DE VERSIONING (tres important en production) :             */
+/*  1. Une nouvelle procedure s'ajoute TOUJOURS A LA FIN de la liste.*/
+/*  2. On ne supprime jamais une ligne et on ne change pas l'ordre.  */
+/*  3. Quand on ajoute un export : on change la SIGNATURE (V1.01...) */
+/*     et on garde l'ancien bloc en *PRV pour que les programmes     */
+/*     deja compiles continuent de marcher SANS recompilation.       */
+/*     Exemple dans docs/04-architecture.md                          */
+/* ================================================================= */
+
+STRPGMEXP PGMLVL(*CURRENT) SIGNATURE('STKSRV V1.00')
+  EXPORT SYMBOL('STK_LIREARTICLE')
+  EXPORT SYMBOL('STK_VERIFIERMOUVEMENT')
+  EXPORT SYMBOL('STK_CALCULERNOUVEAUSTOCK')
+  EXPORT SYMBOL('STK_ESTENALERTE')
+  EXPORT SYMBOL('STK_ENREGISTRERMOUVEMENT')
+ENDPGMEXP
